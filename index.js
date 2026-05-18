@@ -1,0 +1,68 @@
+const { MongoClient, ServerApiVersion } = require('mongodb');
+const express = require('express')
+const cors = require('cors')
+const dotenv = require('dotenv')
+const app = express()
+const port = 5000
+const dns = require('node:dns/promises')
+dns.setServers(['1.1.1.1','8.8.8.8'])
+
+app.use(cors())
+app.use(express.json())
+dotenv.config()
+
+const uri =process.env.MONGO_URI
+
+
+
+
+// Create a MongoClient with a MongoClientOptions object to set the Stable API version
+const client = new MongoClient(uri, {
+  serverApi: {
+    version: ServerApiVersion.v1,
+    strict: true,
+    deprecationErrors: true,
+  }
+});
+
+async function run() {
+  try {
+    // Connect the client to the server	(optional starting in v4.7)
+    await client.connect();
+
+    const AdoptNestDB = client.db('AdoptNestDB')
+    const petsCollection = AdoptNestDB.collection('pets')
+
+
+    app.get('/feature', async(req, res)=>{
+        const result = await petsCollection.find().limit(6).toArray()
+        res.send(result)
+    })
+    //get all pet
+    app.get('/pets', async(req, res)=>{
+        const result = await petsCollection.find().toArray()
+        res.json(result)
+    })
+
+    // Send a ping to confirm a successful connection
+    await client.db("admin").command({ ping: 1 });
+    console.log("Pinged your deployment. You successfully connected to MongoDB!");
+  } finally {
+    // Ensures that the client will close when you finish/error
+    // await client.close();
+  }
+}
+run().catch(console.dir);
+
+
+
+
+
+
+app.get('/', (req, res)=>{
+    res.send('Hello Developer Your Server Is Live.....')
+})
+
+app.listen(port, ()=>{
+    console.log(`server is running in port ${port} !!!!`)
+})
