@@ -70,6 +70,13 @@ async function run() {
       res.json(result)
     })
 
+    //get adopt request by use id
+  app.get('/adopted/:userId', async(req, res)=>{
+    const {userId} = req.params;
+    const result = await adoptReqCollection.find({userId: userId }).toArray()
+    res.json(result)
+  })
+
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
