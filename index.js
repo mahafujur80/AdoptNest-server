@@ -39,6 +39,12 @@ async function run() {
         const result = await petsCollection.find().limit(6).toArray()
         res.send(result)
     })
+    //post a pet in pets collection
+    app.post('/pets', async(req, res)=>{
+      const newPet = req.body
+      const result = await petsCollection.insertOne(newPet)
+      res.json(result)
+    })
     //get all pet
     app.get('/pets', async(req, res)=>{
         const result = await petsCollection.find().toArray()
