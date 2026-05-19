@@ -1,4 +1,4 @@
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 const express = require('express')
 const cors = require('cors')
 const dotenv = require('dotenv')
@@ -32,6 +32,7 @@ async function run() {
 
     const AdoptNestDB = client.db('AdoptNestDB')
     const petsCollection = AdoptNestDB.collection('pets')
+    const adoptReqCollection = AdoptNestDB.collection('adoptRequest')
 
 
     app.get('/feature', async(req, res)=>{
@@ -42,6 +43,31 @@ async function run() {
     app.get('/pets', async(req, res)=>{
         const result = await petsCollection.find().toArray()
         res.json(result)
+    })
+    // get a single pet by id 
+    app.get('/pets/:petId', async(req, res)=>{
+        const {petId} = req.params;
+        const result = await petsCollection.find({_id: new ObjectId(petId)}).toArray()
+        res.json(result)
+    })
+    // post a adopt request
+    app.post('/adopted', async(req, res)=>{
+      const adoptData = req.body;
+      
+      const existing = await adoptReqCollection.findOne({
+            petId: adoptData.petId,
+            requesterEmail: adoptData.requesterEmail,
+            userId: adoptData.userId,
+        });
+
+        if (existing) {
+            return res.status(400).json({ 
+                error: "You have already submitted adoption request for this pet" 
+            });
+        }
+      
+      const result = await adoptReqCollection.insertOne(adoptData)
+      res.json(result)
     })
 
     // Send a ping to confirm a successful connection
