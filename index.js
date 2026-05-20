@@ -56,6 +56,23 @@ async function run() {
       const result = await petsCollection.find({ _id: new ObjectId(petId) }).toArray()
       res.json(result)
     })
+    //delete pet by owner
+    app.delete('/pets/:petId', async(req, res)=>{
+      const { petId } = req.params;
+      const result = await petsCollection.deleteOne({_id: new ObjectId(petId)})
+      console.log(result)
+      res.json(result)
+    })
+    //update pet by owner
+    app.patch('/pets/:petId', async(req, res)=>{
+      const { petId } = req.params;
+      const newData = req.body;
+      const result = await petsCollection.updateOne(
+        {_id: new ObjectId(petId)},
+        {$set: newData}
+    )
+      res.json(result)
+    })
     // get own pet by useId
     app.get('/pets/user/:userId', async(req, res)=>{
       const {userId} = req.params;
