@@ -80,8 +80,10 @@ async function run() {
       const myPet = await petsCollection.find({userId: userId}).toArray();
       res.json(myPet)
     })
+
+
     // post a adopt request
-    app.post('/adopted', async (req, res) => {
+    app.post('/adopted', async (req, res) => { 
       const adoptData = req.body;
 
       const existing = await adoptReqCollection.findOne({
@@ -113,12 +115,45 @@ async function run() {
       const result = await adoptReqCollection.deleteOne({petId: petId})
       res.json(result)
     })
+    // request adopt get by pet id
+    app.get('/adopted/:petId', async(req, res)=>{
+        const { petId } = req.params;
+        const adoptReq = await adoptReqCollection.find({petId: petId}).toArray()
+        res.json(adoptReq)
+    })
 
     //get adopt request by use id
-    app.get('/adopted/:userId', async (req, res) => {
+    app.get('/adopted/user/:userId', async (req, res) => {
       const { userId } = req.params;
       const result = await adoptReqCollection.find({ userId: userId }).toArray()
       res.json(result)
+    })
+    // accept req btn
+    app.patch('/adopted/approved/:userId/:petId', async(req, res)=>{
+      const { userId, petId } = req.params;
+
+       await adoptReqCollection.updateOne(
+        {userId: userId,
+         petId: petId
+        },
+        {$set:{ status: 'Approved'}}
+      );
+       
+      await adoptReqCollection.updateMany(
+        { 
+          petId: petId,
+          userId: {$ne: userId}
+        },
+        {$set:{status: 'Rejected'}}
+      )
+
+      // update in mai pet colletion
+      await petsCollection.updateOne(
+        {_id: new ObjectId(petId)},
+        {$set:{status: 'Adopted'}}
+      )
+
+       res.json({ success: true });
     })
 
     // Send a ping to confirm a successful connection
