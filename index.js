@@ -90,6 +90,12 @@ async function run() {
       const result = await adoptReqCollection.insertOne(adoptData)
       res.json(result)
     })
+    // delete adopt pet request form my request
+    app.delete('/adopted/:petId', async(req, res)=>{
+      const {petId} = req.params;
+      const result = await adoptReqCollection.deleteOne({petId: petId})
+      res.json(result)
+    })
 
     //get adopt request by use id
     app.get('/adopted/:userId', async (req, res) => {
